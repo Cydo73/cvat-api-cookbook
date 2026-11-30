@@ -224,3 +224,7 @@ __marimo__/
 
 notes.md
 notes.md.txt
+
+recipes/sample_images/
+*.zip
+export/

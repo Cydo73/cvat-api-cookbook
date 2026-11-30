@@ -1,0 +1,18 @@
+baseURL = 'https://cydo073.github.io/cvat-api-cookbook/'
+locale = 'en-us'
+title = 'CVAT API Cookbook'
+theme = 'hugo-book'
+
+[markup]
+  [markup.goldmark.renderer]
+    unsafe = true
+
+[params]
+  BookTheme = 'light'
+  BookSection = 'docs'
+  BookSearch = true
+  BookToC = true
+
+[caches]
+  [caches.images]
+    dir = ':cacheDir/images'

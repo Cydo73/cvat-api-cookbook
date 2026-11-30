@@ -228,3 +228,6 @@ notes.md.txt
 recipes/sample_images/
 *.zip
 export/
+public/
+resources/_gen/
+.hugo_build.lock

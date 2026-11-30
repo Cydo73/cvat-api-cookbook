@@ -1,0 +1,39 @@
+<script>
+(function () {
+  document.querySelectorAll("pre").forEach(function (pre) {
+    var code = pre.querySelector("code");
+    if (!code || pre.parentElement.classList.contains("cb-code")) return;
+
+    var wrap = document.createElement("div");
+    wrap.className = "cb-code";
+    pre.parentNode.insertBefore(wrap, pre);
+    wrap.appendChild(pre);
+
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "cb-copy";
+    button.textContent = "Copy";
+    button.setAttribute("aria-label", "Copy code to the clipboard");
+    wrap.appendChild(button);
+
+    button.addEventListener("click", function () {
+      var text = code.textContent;
+      var done = function (label) {
+        button.textContent = label;
+        setTimeout(function () { button.textContent = "Copy"; }, 1800);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { done("Copied"); },
+                                                 function () { done("Press Ctrl+C"); });
+      } else {
+        var range = document.createRange();
+        range.selectNodeContents(code);
+        var selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        done("Press Ctrl+C");
+      }
+    });
+  });
+})();
+</script>

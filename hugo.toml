@@ -1,4 +1,4 @@
-baseURL = 'https://cydo073.github.io/cvat-api-cookbook/'
+baseURL = 'https://cydo73.github.io/cvat-api-cookbook/'
 locale = 'en-us'
 title = 'CVAT API Cookbook'
 theme = 'hugo-book'

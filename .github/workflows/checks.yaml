@@ -1,0 +1,48 @@
+name: Nightly checks
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      CVAT_TOKEN: ${{ secrets.CVAT_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install the Python packages
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet requests cvat-sdk
+
+      - name: Python checks
+        run: .venv/bin/python tests/check_recipes.py
+
+      - name: Postman collection
+        if: always()
+        run: >
+          npx --yes newman@6 run postman/cvat-cookbook.postman_collection.json
+          -e postman/cvat-online.postman_environment.json
+          --env-var "base_url=https://app.cvat.ai"
+          --env-var "token=$CVAT_TOKEN"
+
+      - name: Link check
+        if: always()
+        run: .venv/bin/python tests/check_links.py
+
+      - name: Open an issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create nightly-failure --color F26A21 --description "Nightly checks failed" 2>/dev/null || true
+          open=$(gh issue list --state open --label nightly-failure --json number --jq length)
+          if [ "$open" = "0" ]; then
+            gh issue create --title "Nightly checks failed" --label nightly-failure \
+              --body "See the run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi
